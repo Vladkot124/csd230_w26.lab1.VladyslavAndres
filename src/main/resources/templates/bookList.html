@@ -1,26 +1,29 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>Book List</title>
-    <meta charset="UTF-8">
 </head>
 <body>
+
+<div style="float:right">
+    Logged in as: <span sec:authentication="name">User</span>
+    <form th:action="@{/logout}" method="post" style="display:inline;">
+        <input type="submit" value="Sign Out"/>
+    </form>
+</div>
 
 <h1>Book List</h1>
 
 <p>
-    <a th:href="@{/books/add}">Add Book</a>
-    |
-    <a th:href="@{/cart}">View Cart / Checkout</a>
+    <a th:href="@{/cart}">View Cart</a>
 </p>
 
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
         <th>Name</th>
         <th>Author</th>
-        <th>ISBN</th>
         <th>Price</th>
         <th>Copies</th>
         <th>Actions</th>
@@ -28,30 +31,29 @@
     </thead>
 
     <tbody>
-    <tr th:each="b : ${books}">
-        <td th:text="${b.id}"></td>
-        <td th:text="${b.name}"></td>
-        <td th:text="${b.author}"></td>
-        <td th:text="${b.isbn}"></td>
-        <td th:text="${b.price}"></td>
-        <td th:text="${b.copies}"></td>
-
+    <tr th:each="book : ${books}">
+        <td th:text="${book.name}"></td>
+        <td th:text="${book.author}"></td>
+        <td th:text="${book.price}"></td>
+        <td th:text="${book.copies}"></td>
         <td>
-            <a th:href="@{/books/{id}(id=${b.id})}">View</a>
-            |
-            <a th:href="@{/books/edit/{id}(id=${b.id})}">Edit</a>
-            |
-            <form th:action="@{/books/delete/{id}(id=${b.id})}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-            |
-            <form th:action="@{/cart/add/{id}(id=${b.id})}" method="post" style="display:inline;">
-                <button type="submit">Add to Cart</button>
-            </form>
+            <a th:href="@{/books/{id}(id=${book.id})}">Details</a>
+            | <a th:href="@{/cart/add/{id}(id=${book.id})}">Add to Cart</a>
+
+            <span sec:authorize="hasRole('ADMIN')">
+                | <a th:href="@{/books/edit/{id}(id=${book.id})}">Edit</a>
+                | <a th:href="@{/books/delete/{id}(id=${book.id})}">Delete</a>
+            </span>
         </td>
     </tr>
     </tbody>
 </table>
+
+<br/>
+
+<div sec:authorize="hasRole('ADMIN')">
+    <a th:href="@{/books/add}">Add New Book</a>
+</div>
 
 </body>
 </html>

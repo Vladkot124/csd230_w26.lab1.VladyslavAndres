@@ -8,6 +8,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,6 +27,10 @@ public class Lab1Application implements CommandLineRunner {
 
     private final CartRepository cartRepository;
 
+    // NEW (Lecture 2.6)
+    private final UserEntityRepository userEntityRepository;
+    private final PasswordEncoder passwordEncoder;
+
     public Lab1Application(
             BookEntityRepository bookEntityRepository,
             MagazineRepository magazineRepository,
@@ -33,7 +38,9 @@ public class Lab1Application implements CommandLineRunner {
             TicketRepository ticketRepository,
             SmartphoneRepository smartphoneRepository,
             LaptopRepository laptopRepository,
-            CartRepository cartRepository
+            CartRepository cartRepository,
+            UserEntityRepository userEntityRepository,
+            PasswordEncoder passwordEncoder
     ) {
         this.bookEntityRepository = bookEntityRepository;
         this.magazineRepository = magazineRepository;
@@ -42,6 +49,9 @@ public class Lab1Application implements CommandLineRunner {
         this.smartphoneRepository = smartphoneRepository;
         this.laptopRepository = laptopRepository;
         this.cartRepository = cartRepository;
+
+        this.userEntityRepository = userEntityRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public static void main(String[] args) {
@@ -166,15 +176,6 @@ public class Lab1Application implements CommandLineRunner {
         List<BookEntity> allBooks = bookEntityRepository.findAll();
         System.out.println("All books: " + allBooks);
 
-//        List<BookEntity> byIsbn = bookEntityRepository.findByIsbn(b1.getIsbn());
-//        System.out.println("Books by ISBN (b1): " + byIsbn);
-//
-//        List<BookEntity> nameLike = bookEntityRepository.findByNameLike("%a%");
-//        System.out.println("Books name LIKE '%a%': " + nameLike);
-//
-//        List<BookEntity> priceRange = bookEntityRepository.findBooksInPriceRange(10.0, 150.0);
-//        System.out.println("Books price range 10-150: " + priceRange);
-
         // =========================================
         // STEP 4: UPDATE
         // =========================================
@@ -204,12 +205,29 @@ public class Lab1Application implements CommandLineRunner {
 
         System.out.println("Deleted ticket id=" + t1.getId() + " after unlinking from cart.");
 
-        // show cart again after delete (proof many-to-many updated)
         CartEntity afterDeleteCart = cartRepository.findById(cart.getId()).orElseThrow();
         System.out.println("\nCart after deleting ticket:");
         printCartProducts(afterDeleteCart);
 
-        System.out.println("\n=== LAB COMPLETE: CREATE + M2M + READ + UPDATE + DELETE ===");
+        // =========================================
+        // STEP 6: SECURITY USERS (Lecture 2.6)
+        // =========================================
+        // Create default users admin/admin and user/user with BCrypt encoded passwords. :contentReference[oaicite:1]{index=1}
+        System.out.println("\n=== STEP 6: SECURITY USERS (Lecture 2.6) ===");
+
+        if (userEntityRepository.findByUsername("admin") == null) {
+            UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+            userEntityRepository.save(admin);
+        }
+
+        if (userEntityRepository.findByUsername("user") == null) {
+            UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+            userEntityRepository.save(user);
+        }
+
+        System.out.println("Default users ready: admin/admin and user/user");
+
+        System.out.println("\n=== LAB COMPLETE: CREATE + M2M + READ + UPDATE + DELETE + SECURITY SEED ===");
     }
 
     private void printCartProducts(CartEntity cart) {
