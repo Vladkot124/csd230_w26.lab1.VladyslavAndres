@@ -26,7 +26,7 @@ public class WebSecurityConfig {
         http.authenticationProvider(authenticationProvider());
 
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/h2-console/**", "/login", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/h2-console/**", "/login","/register", "/css/**", "/js/**").permitAll()
                 .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
         );

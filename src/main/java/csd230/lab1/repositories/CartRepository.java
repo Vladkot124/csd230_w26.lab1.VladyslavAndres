@@ -1,6 +1,7 @@
 package csd230.lab1.repositories;
 
 import csd230.lab1.entities.CartEntity;
+import csd230.lab1.entities.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 public interface CartRepository extends JpaRepository<CartEntity, Long> {
+    CartEntity findByUser(UserEntity user);
 
     List<CartEntity> findByCustomerName(String customerName);
 

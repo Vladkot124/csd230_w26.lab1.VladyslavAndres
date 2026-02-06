@@ -16,6 +16,12 @@ public class CartEntity {
     private String customerName;
 
     private LocalDateTime createdAt;
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
+
+    public UserEntity getUser() { return user; }
+    public void setUser(UserEntity user) { this.user = user; }
 
     @ManyToMany
     @JoinTable(
