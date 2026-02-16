@@ -1,13 +1,15 @@
 package csd230.lab1.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 @Entity
 @Table(name = "products")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "product_type", discriminatorType = DiscriminatorType.STRING)
+@JsonIgnoreProperties({"carts", "orders"})
 public abstract class ProductEntity {
 
     @Id
@@ -22,8 +24,10 @@ public abstract class ProductEntity {
     private double price;
 
     @ManyToMany(mappedBy = "products")
+    @JsonIgnore
     private Set<CartEntity> carts = new HashSet<>();
     @ManyToMany(mappedBy = "products")
+    @JsonIgnore
     private Set<OrderEntity> orders = new HashSet<>();
 
     protected ProductEntity() {
@@ -62,7 +66,7 @@ public abstract class ProductEntity {
     public void setPrice(double price) {
         this.price = price;
     }
-
+    @JsonIgnore
     public Set<CartEntity> getCarts() {
         return carts;
     }

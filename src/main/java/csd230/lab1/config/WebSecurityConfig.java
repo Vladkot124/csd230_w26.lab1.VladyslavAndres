@@ -26,6 +26,14 @@ public class WebSecurityConfig {
         http.authenticationProvider(authenticationProvider());
 
         http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html"
+                ).permitAll()
+
+                .requestMatchers("/api/rest/**").permitAll()
+
                 .requestMatchers("/h2-console/**", "/login","/register", "/css/**", "/js/**").permitAll()
                 .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
@@ -45,7 +53,8 @@ public class WebSecurityConfig {
 
         // H2 console fixes
         http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
-        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/api/rest/**"));
+
 
         return http.build();
     }
